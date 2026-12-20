@@ -1,0 +1,3 @@
+WINDOW_TINT=5%
+WINDOW_TYPE=Temperado
+WINDOW_COLOR=Fume Escuro

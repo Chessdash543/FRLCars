@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeria de Carros</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #1a202c;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #0f766e;
+      --secondary-hover: #0d5f59;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-hover: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+    }
+
+    header {
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 2.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-image {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+      background: #dbe4f0;
+      cursor: zoom-in;
+    }
+
+    .card-body {
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-name {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+
+    .card-id {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+      background: #eef2f7;
+      border: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      min-height: 44px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 0;
+      padding: 14px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, filter 0.15s ease;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .btn:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn:active {
+      filter: brightness(0.9);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid #93c5fd;
+      outline-offset: -2px;
+    }
+
+    .btn-body {
+      background: #2563eb;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-body:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-window {
+      background: #3b82f6;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-window:hover {
+      background: #2f6fdb;
+    }
+
+    .btn-label {
+      pointer-events: none;
+    }
+
+    .btn-size {
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .btn.copied {
+      background: #16a34a !important;
+    }
+
+    .btn.error {
+      background: #dc2626 !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1000;
+      max-width: min(560px, calc(100vw - 48px));
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .image-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 2000;
+    }
+
+    .image-modal.open {
+      display: flex;
+    }
+
+    .image-modal-content {
+      position: relative;
+      max-width: min(1100px, 100%);
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-modal-img {
+      display: block;
+      max-width: 100%;
+      max-height: calc(100vh - 48px);
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      background: #0f172a;
+    }
+
+    .image-modal-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-modal-close:hover {
+      background: #f1f5f9;
+    }
+
+    .image-modal-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -34px;
+      text-align: center;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      padding: 0 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 24px 14px 36px;
+      }
+
+      header {
+        margin-bottom: 24px;
+      }
+
+      header h1 {
+        font-size: 1.75rem;
+      }
+
+      header p {
+        font-size: 0.95rem;
+      }
+
+      .gallery {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .card-body {
+        padding: 16px;
+      }
+
+      .card-name {
+        font-size: 1.15rem;
+      }
+
+      .btn {
+        padding: 15px 16px;
+        font-size: 0.95rem;
+      }
+
+      .image-modal {
+        padding: 12px;
+      }
+
+      .image-modal-img {
+        max-height: calc(100vh - 24px);
+        border-radius: 8px;
+      }
+
+      .image-modal-close {
+        top: 8px;
+        right: 8px;
+        width: 42px;
+        height: 42px;
+      }
+
+      .image-modal-caption {
+        bottom: -30px;
+        font-size: 0.88rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Galeria de Carros</h1>
+      <p>Escolha um carro e copie as configurações de body ou window.</p>
+    </header>
+
+    <main class="gallery" id="gallery" aria-label="Lista de carros">
+      <!-- Cards gerados via JavaScript -->
+    </main>
+  </div>
+
+  <div class="image-modal" id="imageModal" aria-hidden="true">
+    <div class="image-modal-content" role="dialog" aria-modal="true" aria-label="Imagem ampliada do carro">
+      <button type="button" class="image-modal-close" id="imageModalClose" aria-label="Fechar imagem">&times;</button>
+      <img class="image-modal-img" id="imageModalImg" src="" alt="">
+      <div class="image-modal-caption" id="imageModalCaption"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Os carros são carregados do arquivo cars.json.
+    // Para adicionar um novo carro:
+    // 1. Crie a pasta cars/<id>/
+    // 2. Adicione car.png, body.txt e window.txt dentro dela
+    // 3. Inclua um novo objeto em cars.json
+    const gallery = document.getElementById('gallery');
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2200);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatKb(bytes) {
+      const kb = bytes / 1024;
+      return kb.toFixed(2) + ' KB';
+    }
+
+    async function loadFileSize(carId, fileName) {
+      const filePath = `cars/${encodeURIComponent(carId)}/${fileName}`;
+      const response = await fetch(filePath, { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(`Não foi possível ler ${filePath}`);
+      }
+      const text = await response.text();
+      return new Blob([text]).size;
+    }
+
+    function createCard(car) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <img
+          class="card-image"
+          src="cars/${encodeURIComponent(car.id)}/car.png"
+          alt="Imagem do carro ${escapeHtml(car.name)}"
+          loading="lazy"
+        >
+        <div class="card-body">
+          <div class="card-top">
+            <h2 class="card-name">${escapeHtml(car.name)}</h2>
+            <span class="card-id">ID: ${escapeHtml(car.id)}</span>
+          </div>
+          <p class="card-description">${escapeHtml(car.description)}</p>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn btn-body" data-id="${escapeHtml(car.id)}" data-file="body.txt">
+            <span class="btn-label">Copiar body.txt</span>
+            <span class="btn-size" data-size-for="body.txt">(...)</span>
+          </button>
+          <button type="button" class="btn btn-window" data-id="${escapeHtml(car.id)}" data-file="window.txt">
+            <span class="btn-label">Copiar window.txt</span>
+            <span class="btn-size" data-size-for="window.txt">(...)</span>
+          </button>
+        </div>
+      `;
+      return card;
+    }
+
+    async function fillButtonSizes(card, carId) {
+      const buttons = card.querySelectorAll('button[data-file]');
+      for (const button of buttons) {
+        const fileName = button.getAttribute('data-file');
+        const sizeEl = button.querySelector('.btn-size');
+        if (!sizeEl) continue;
+        try {
+          const bytes = await loadFileSize(carId, fileName);
+          sizeEl.textContent = `(${formatKb(bytes)})`;
+        } catch (error) {
+          sizeEl.textContent = '(tam. indisponível)';
+        }
+      }
+    }
+
+    function renderGallery(cars) {
+      gallery.innerHTML = '';
+      cars.forEach((car) => {
+        const card = createCard(car);
+        gallery.appendChild(card);
+        fillButtonSizes(card, car.id);
+      });
+    }
+
+    async function copyFromFile(carId, fileName, button) {
+      const filePath = `cars/${carId}/${fileName}`;
+      const labelEl = button.querySelector('.btn-label');
+      const sizeEl = button.querySelector('.btn-size');
+      const originalLabel = labelEl ? labelEl.textContent : button.textContent;
+      const originalSize = sizeEl ? sizeEl.textContent : '';
+
+      try {
+        const response = await fetch(filePath, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`Não foi possível ler ${filePath} (status ${response.status}).`);
+        }
+
+        const text = await response.text();
+        await navigator.clipboard.writeText(text);
+
+        button.classList.remove('error');
+        button.classList.add('copied');
+        if (labelEl) labelEl.textContent = 'Copiado!';
+        if (sizeEl) sizeEl.textContent = '';
+        showToast(`${fileName} de ${carId} copiado para a área de transferência.`);
+
+        setTimeout(() => {
+          button.classList.remove('copied');
+          if (labelEl) labelEl.textContent = originalLabel;
+          if (sizeEl) sizeEl.textContent = originalSize;
+        }, 1500);
+      } catch (error) {
+        console.error('Erro ao copiar arquivo:', error);
+        button.classList.remove('copied');
+        button.classList.add('error');
+        if (labelEl) labelEl.textContent = 'Erro ao copiar';
+        if (sizeEl) sizeEl.textContent = '';
+
+        const hint = location.protocol === 'file:'
+          ? ' Dica: abra a página com um servidor local (ex.: python -m http.server).'
+          : '';
+        showToast(`Falha ao copiar ${fileName}.${hint}`);
+
+        setTimeout(() => {
+          button.classList.remove('error');
+          if (labelEl) labelEl.textContent = originalLabel;
+          if (sizeEl) sizeEl.textContent = originalSize;
+        }, 1800);
+      }
+    }
+
+    const imageModal = document.getElementById('imageModal');
+    const imageModalImg = document.getElementById('imageModalImg');
+    const imageModalCaption = document.getElementById('imageModalCaption');
+    const imageModalClose = document.getElementById('imageModalClose');
+
+    function openImageModal(src, alt, caption) {
+      imageModalImg.src = src;
+      imageModalImg.alt = alt;
+      imageModalCaption.textContent = caption || '';
+      imageModal.classList.add('open');
+      imageModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeImageModal() {
+      imageModal.classList.remove('open');
+      imageModal.setAttribute('aria-hidden', 'true');
+      imageModalImg.src = '';
+      imageModalImg.alt = '';
+      imageModalCaption.textContent = '';
+      document.body.style.overflow = '';
+    }
+
+    gallery.addEventListener('click', (event) => {
+      const image = event.target.closest('.card-image');
+      if (image) {
+        const card = image.closest('.card');
+        const name = card ? card.querySelector('.card-name')?.textContent?.trim() : '';
+        openImageModal(image.src, image.alt, name);
+        return;
+      }
+
+      const button = event.target.closest('button[data-file]');
+      if (!button) return;
+
+      const carId = button.getAttribute('data-id');
+      const fileName = button.getAttribute('data-file');
+      copyFromFile(carId, fileName, button);
+    });
+
+    imageModalClose.addEventListener('click', closeImageModal);
+
+    imageModal.addEventListener('click', (event) => {
+      if (event.target === imageModal) {
+        closeImageModal();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && imageModal.classList.contains('open')) {
+        closeImageModal();
+      }
+    });
+
+    async function loadCars() {
+      try {
+        const response = await fetch('cars.json', { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`Não foi possível carregar cars.json (status ${response.status}).`);
+        }
+        const cars = await response.json();
+        renderGallery(cars);
+      } catch (error) {
+        console.error('Erro ao carregar cars.json:', error);
+        gallery.innerHTML = '<p style="grid-column: 1 / -1; color: #b91c1c; text-align: center;">Erro ao carregar a lista de carros. Verifique o arquivo <code>cars.json</code> e abra a página por um servidor local.</p>';
+      }
+    }
+
+    loadCars();
+  </script>
+</body>
+</html>

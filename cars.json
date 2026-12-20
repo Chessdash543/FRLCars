@@ -1,0 +1,32 @@
+[
+  {
+    "id": "car-001",
+    "name": "Fusca Turbo",
+    "description": "Clássico compacto com visual esportivo e configuração turbo."
+  },
+  {
+    "id": "car-002",
+    "name": "Mustang GT",
+    "description": "Muscle car icônico com presença forte e acabamento metálico."
+  },
+  {
+    "id": "car-003",
+    "name": "Civic Sport",
+    "description": "Sedã moderno com estilo equilibrado e acabamento perolado."
+  },
+  {
+    "id": "car-004",
+    "name": "Camaro SS",
+    "description": "Performance agressiva com pintura sólida e personalidade marcante."
+  },
+  {
+    "id": "car-005",
+    "name": "Gol Quadrado",
+    "description": "Hatch nacional clássico, leve e fácil de personalizar."
+  },
+  {
+    "id": "car-006",
+    "name": "Supra MK4",
+    "description": "Esportivo lendário com visual noturno e configuração premium."
+  }
+]
